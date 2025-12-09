@@ -1,3 +1,19 @@
+"""
+cat /etc/ld.so.preload 2>/dev/null || echo "no ld.so.preload"
+readlink -f /lib/x86_64-linux-gnu/libpthread.so.0
+dpkg -S /lib/x86_64-linux-gnu/libpthread.so.0
+ldconfig -p | grep libpthread
+sudo ldconfig
+ldconfig -p | grep libpthread
+unset GTK_PATH
+unset LD_LIBRARY_PATH
+unset GIO_MODULE_DIR
+
+jsp trop
+
+
+"""
+
 # openCV import
 import cv2 as cv
 import sys
@@ -9,7 +25,7 @@ Q_KEY = 113
 
 def main():
     # Define variables
-    filename = sys.argv[1] if len(sys.argv) > 1 else '../video.avi'
+    filename = sys.argv[1] if len(sys.argv) > 1 else './video/video.avi'
 
     # Reading the image (and forcing it to grayscale)
     cap = cv.VideoCapture(filename)
