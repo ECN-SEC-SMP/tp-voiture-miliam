@@ -15,7 +15,7 @@ model = torch.hub.load('ultralytics/yolov5', 'yolov5s')
 # model = torch.hub.load('ultralytics/yolov5', 'custom', path=model_path, force_reload=True)
 
 # Charger la vidéo
-video_path = 'video.mp4'  # Remplacez par le chemin de votre vidéo
+video_path = 'video/autoroute2.mp4'  # Remplacez par le chemin de votre vidéo
 cap = cv2.VideoCapture(video_path)
 
 if not cap.isOpened():

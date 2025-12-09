@@ -88,9 +88,7 @@ def main():
 
 
 
-
-
-
+    '''
     print("Calcul de la moyenne")
     moy500 = compute_mean(frames, 500)
 
@@ -106,6 +104,68 @@ def main():
     cv.destroyAllWindows()
 
 
+
+    # Waiting for the user to press ESCAPE before exiting the application
+    while key != ESC_KEY and key!= Q_KEY:
+        ret, im = cap.read()
+        if not ret:
+            print("vidéo finie (ou pas jouée)")
+            break
+        
+        imGray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
+        graymoy500 = cv.bitwise_and(imGray, mask)
+        #cv.imshow("Original video", im)
+        cv.imshow("voitures", graymoy500)
+        
+        # Look for pollKey documentation
+        key = cv.waitKey(33) #30 fps vite fait 
+        #key = cv.pollKey()
+        frames.append(imGray)
+    
+    # release cap
+    cap.release()
+    # Destroying all OpenCV windows
+    cv.destroyAllWindows()
+
+    '''
+    print("Calcul de la moyenne")
+    moy500 = compute_mean(frames, 500)
+
+    print("Calcul du masque route")
+    _, mask = cv.threshold(moy500, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)
+    route_moy = cv.bitwise_and(moy500, mask)
+    road_background = route_moy.copy()
+
+    cap.release()
+    cv.destroyAllWindows()
+
+    cap = cv.VideoCapture(filename)
+    key = None
+    kernel = np.ones((5, 5), np.uint8)
+
+    while key != ESC_KEY and key != Q_KEY:
+        ret, im = cap.read()
+        if not ret:
+            break
+        imGray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
+        road_frame = cv.bitwise_and(imGray, mask)
+        diff = cv.absdiff(road_frame, road_background)
+        _, cars_mask = cv.threshold(diff, 30, 255, cv.THRESH_BINARY)
+        cars_mask = cv.morphologyEx(cars_mask, cv.MORPH_CLOSE, kernel)
+        cars_mask = cv.morphologyEx(cars_mask, cv.MORPH_OPEN, kernel)
+        cars_only = cv.bitwise_and(im, im, mask=cars_mask)
+
+        num_labels, labels = cv.connectedComponents(cars_mask)
+        nb_voitures = num_labels - 1
+        display = cars_only.copy()
+        cv.putText(display, str(nb_voitures), (20, 40), cv.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+        cv.imshow("Masque voitures", cars_mask)
+        cv.imshow("Voitures seules", display)
+        key = cv.waitKey(33)
+
+    cap.release()
+    cv.destroyAllWindows()
 
 
 if __name__ == "__main__":
