@@ -13,23 +13,42 @@ jsp trop
 
 
 """
-
 # openCV import
 import cv2 as cv
-import sys
+import sys,os
+import numpy as np
+
+
 
 
 # Keycode definitions
 ESC_KEY = 27
 Q_KEY = 113
 
+
+def compute_mean(frames, M):
+   H, W = frames[0].shape
+   acc = np.zeros((H, W), dtype=np.float32)
+   for k in range(M):
+       m_im = frames[k]               
+       for i in range(H):
+           for j in range(W):
+               acc[i][j] += m_im[i][j]
+   acc /= M
+   mean_img = np.array(acc, dtype=np.uint8)
+   return mean_img
+
+
 def main():
     # Define variables
     filename = sys.argv[1] if len(sys.argv) > 1 else './video/video.avi'
+    frames = []
 
     # Reading the image (and forcing it to grayscale)
     cap = cv.VideoCapture(filename)
-
+    print("résolution: ",cap.get(cv.CAP_PROP_FRAME_WIDTH),cap.get(cv.CAP_PROP_FRAME_HEIGHT))
+    print("fps: ",cap.get(cv.CAP_PROP_FPS))
+    print("nb frames: ",cap.get(cv.CAP_PROP_FRAME_COUNT))
     run = cap.isOpened()
    # Making sure the capture has opened successfully
     if not run:
@@ -43,26 +62,51 @@ def main():
     
     # A key that we use to store the user keyboard input
     key = None
+    frames = []
+
     # Waiting for the user to press ESCAPE before exiting the application
-    
     while key != ESC_KEY and key!= Q_KEY:
         ret, im = cap.read()
-        # Turning im into grayscale and storing it in imGray
-        # TODO
+        if not ret:
+            print("vidéo finie (ou pas jouée)")
+            break
         
+        imGray = cv.cvtColor(im, cv.COLOR_BGR2GRAY)
         
         cv.imshow("Original video", im)
-        #imshow("Gray video", imGray)
+        cv.imshow("Gray video", imGray)
         
         # Look for pollKey documentation
-        key = cv.pollKey()
-    
+        #key = cv.waitKey(33) #30 fps vite fait 
+        #key = cv.pollKey()
+        frames.append(imGray)
     
     # release cap
     cap.release()
     # Destroying all OpenCV windows
     cv.destroyAllWindows()
-    
+
+
+
+
+
+
+    print("Calcul de la moyenne")
+    moy500 = compute_mean(frames, 500)
+
+    print("Calcul du masque route")
+    _, mask = cv.threshold(moy500, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)
+
+    route_moy = cv.bitwise_and(moy500, mask)
+
+    cv.imshow("Moyenne 500", moy500)
+    cv.imshow("Masque", mask)
+    cv.imshow("Route extraite", route_moy)
+    cv.waitKey(0)
+    cv.destroyAllWindows()
+
+
+
 
 if __name__ == "__main__":
     main()
